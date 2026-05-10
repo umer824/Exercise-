@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Search, Filter } from 'lucide-react';
+import { useState } from 'react';
+import { Search } from 'lucide-react';
 
 const categories = ["All", "Chest", "Back", "Legs", "Shoulders", "Arms", "Core", "Cardio", "Yoga"];
 

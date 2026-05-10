@@ -1,32 +1,33 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import Dashboard from './pages/Dashboard'
 import Library from './pages/Library'
 import Meditation from './pages/Meditation'
 import { LayoutDashboard, BookOpen, Wind, User, Menu } from 'lucide-react'
 
+const NavItem = ({ id, icon: Icon, label, currentPage, setCurrentPage }) => (
+  <button
+    onClick={() => setCurrentPage(id)}
+    className={`flex flex-col items-center gap-1 p-3 transition-colors ${
+      currentPage === id ? 'text-teal-600' : 'text-gray-400 hover:text-teal-500'
+    }`}
+  >
+    <Icon className="w-6 h-6" />
+    <span className="text-xs font-medium">{label}</span>
+  </button>
+)
+
 function App() {
   const [currentPage, setCurrentPage] = useState('dashboard')
 
   const renderPage = () => {
-    switch(currentPage) {
+    switch (currentPage) {
       case 'dashboard': return <Dashboard />
       case 'library': return <Library />
       case 'meditation': return <Meditation />
+      case 'profile': return <div className="p-6 text-gray-500 text-center mt-20 text-lg">Profile Page (Coming Soon)</div>
       default: return <Dashboard />
     }
   }
-
-  const NavItem = ({ id, icon: Icon, label }) => (
-    <button
-      onClick={() => setCurrentPage(id)}
-      className={`flex flex-col items-center gap-1 p-3 transition-colors ${
-        currentPage === id ? 'text-teal-600' : 'text-gray-400 hover:text-teal-500'
-      }`}
-    >
-      <Icon className="w-6 h-6" />
-      <span className="text-xs font-medium">{label}</span>
-    </button>
-  )
 
   return (
     <div className="min-h-screen bg-gray-50 pb-24 md:pb-0 md:pl-24">
@@ -35,12 +36,12 @@ function App() {
         <div className="w-12 h-12 bg-teal-500 rounded-2xl flex items-center justify-center text-white font-bold text-xl">Z</div>
         
         <nav className="flex flex-col gap-8">
-          <NavItem id="dashboard" icon={LayoutDashboard} label="Home" />
-          <NavItem id="library" icon={BookOpen} label="Library" />
-          <NavItem id="meditation" icon={Wind} label="Zen" />
+          <NavItem id="dashboard" icon={LayoutDashboard} label="Home" currentPage={currentPage} setCurrentPage={setCurrentPage} />
+          <NavItem id="library" icon={BookOpen} label="Library" currentPage={currentPage} setCurrentPage={setCurrentPage} />
+          <NavItem id="meditation" icon={Wind} label="Zen" currentPage={currentPage} setCurrentPage={setCurrentPage} />
         </nav>
 
-        <NavItem id="profile" icon={User} label="Profile" />
+        <NavItem id="profile" icon={User} label="Profile" currentPage={currentPage} setCurrentPage={setCurrentPage} />
       </aside>
 
       {/* Top Bar (Mobile) */}
@@ -56,10 +57,10 @@ function App() {
 
       {/* Bottom Nav (Mobile) */}
       <nav className="md:hidden fixed bottom-0 left-0 w-full bg-white border-t border-gray-100 flex justify-around items-center py-2 z-50 shadow-lg">
-        <NavItem id="dashboard" icon={LayoutDashboard} label="Home" />
-        <NavItem id="library" icon={BookOpen} label="Library" />
-        <NavItem id="meditation" icon={Wind} label="Zen" />
-        <NavItem id="profile" icon={User} label="Profile" />
+        <NavItem id="dashboard" icon={LayoutDashboard} label="Home" currentPage={currentPage} setCurrentPage={setCurrentPage} />
+        <NavItem id="library" icon={BookOpen} label="Library" currentPage={currentPage} setCurrentPage={setCurrentPage} />
+        <NavItem id="meditation" icon={Wind} label="Zen" currentPage={currentPage} setCurrentPage={setCurrentPage} />
+        <NavItem id="profile" icon={User} label="Profile" currentPage={currentPage} setCurrentPage={setCurrentPage} />
       </nav>
     </div>
   )

@@ -1,4 +1,3 @@
-import React from 'react';
 import { Flame, Target, TrendingUp, Play } from 'lucide-react';
 
 const Dashboard = () => {

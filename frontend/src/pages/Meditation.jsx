@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Wind, Play, Pause, RotateCcw } from 'lucide-react';
 
 const Meditation = () => {

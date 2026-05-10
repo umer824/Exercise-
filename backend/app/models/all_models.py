@@ -2,7 +2,7 @@ from sqlalchemy import Column, String, Integer, Float, DateTime, ForeignKey, JSO
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from app.db.base import Base
 
 class User(Base):
@@ -15,7 +15,7 @@ class User(Base):
     profile_picture = Column(String, nullable=True)
     fitness_goal = Column(String, nullable=True)
     streak_count = Column(Integer, default=0)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
     workouts = relationship("WorkoutLog", back_populates="user")
 
@@ -45,7 +45,7 @@ class WorkoutLog(Base):
     reps = Column(Integer)
     weight = Column(Float, nullable=True)
     duration_seconds = Column(Integer)
-    completed_at = Column(DateTime, default=datetime.utcnow)
+    completed_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
     user = relationship("User", back_populates="workouts")
     exercise = relationship("Exercise", back_populates="workout_logs")

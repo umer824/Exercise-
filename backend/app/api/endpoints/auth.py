@@ -22,7 +22,7 @@ def login(db: Session = Depends(get_db), form_data: OAuth2PasswordRequestForm = 
     user = get_user_by_email(db, email=form_data.username) # Using username field for email
     if not user or not verify_password(form_data.password, user.password_hash):
         raise HTTPException(
-            status_code=status.HTTP_01_UNAUTHORIZED,
+            status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect email or password",
             headers={"WWW-Authenticate": "Bearer"},
         )

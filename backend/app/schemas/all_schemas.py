@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, ConfigDict
 from typing import List, Optional
 from uuid import UUID
 from datetime import datetime
@@ -20,12 +20,11 @@ class UserUpdate(BaseModel):
 class UserOut(UserBase):
     id: UUID
     streak_count: int
-    fitness_goal: Optional[str]
-    profile_picture: Optional[str]
+    fitness_goal: Optional[str] = None
+    profile_picture: Optional[str] = None
     created_at: datetime
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 # Exercise Schemas
 class ExerciseBase(BaseModel):
@@ -34,23 +33,24 @@ class ExerciseBase(BaseModel):
     description: str
     instructions: List[str]
     difficulty: str
-    image_url: Optional[str]
-    video_link: Optional[str]
+    image_url: Optional[str] = None
+    video_link: Optional[str] = None
     target_muscles: str
     equipment_needed: str
 
 class ExerciseOut(ExerciseBase):
     id: int
+    image_url: Optional[str] = None
+    video_link: Optional[str] = None
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 # WorkoutLog Schemas
 class WorkoutLogBase(BaseModel):
     exercise_id: int
     sets: int
     reps: int
-    weight: Optional[float]
+    weight: Optional[float] = None
     duration_seconds: int
 
 class WorkoutLogCreate(WorkoutLogBase):
@@ -60,6 +60,6 @@ class WorkoutLogOut(WorkoutLogBase):
     id: int
     user_id: UUID
     completed_at: datetime
+    weight: Optional[float] = None
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
