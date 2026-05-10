@@ -1,0 +1,141 @@
+// schema.prisma
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+}
+
+model User {
+  id            String     @id @default(cuid())
+  clerkId       String     @unique
+  email         String     @unique
+  name          String?
+  avatar        String?
+  interests     String[]
+  onboarded     Boolean    @default(false)
+  theme         String     @default("system")
+  createdAt     DateTime   @default(now())
+  materials     Material[]
+  quizAttempts  QuizAttempt[]
+}
+
+model Material {
+  id            String         @id @default(cuid())
+  userId        String
+  user          User           @relation(fields: [userId], references: [id])
+  title         String
+  description   String?
+  type          MaterialType
+  status        ProcessStatus  @default(PENDING)
+  fileUrl       String?
+  thumbnailUrl  String?
+  sourceUrl     String?        // For YouTube links
+  rawText       String?        @db.Text
+  wordCount     Int?
+  duration      Int?           // For audio/video in seconds
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  chunks        Chunk[]
+  aiOutputs     AIOutput[]
+  quizzes       Quiz[]
+  progress      MaterialProgress?
+
+  @@index([userId])
+}
+
+model Chunk {
+  id          String   @id @default(cuid())
+  materialId  String
+  material    Material @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  content     String   @db.Text
+  chunkIndex  Int
+  embedding   Unsupported("vector(1536)")?
+
+  @@index([materialId])
+}
+
+model AIOutput {
+  id          String       @id @default(cuid())
+  materialId  String
+  material    Material     @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  type        AIOutputType
+  content     Json         // Flexible: text, JSON structure, or URL
+  generatedAt DateTime     @default(now())
+
+  @@unique([materialId, type])
+}
+
+model Quiz {
+  id          String       @id @default(cuid())
+  materialId  String
+  material    Material     @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  questions   Json         // QuizQuestion[]
+  difficulty  Difficulty
+  createdAt   DateTime     @default(now())
+  attempts    QuizAttempt[]
+}
+
+model QuizAttempt {
+  id        String   @id @default(cuid())
+  quizId    String
+  quiz      Quiz     @relation(fields: [quizId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  score     Int
+  answers   Json
+  createdAt DateTime @default(now())
+}
+
+model MaterialProgress {
+  id              String   @id @default(cuid())
+  materialId      String   @unique
+  material        Material @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  summaryRead     Boolean  @default(false)
+  conceptsRead    Boolean  @default(false)
+  mindMapViewed   Boolean  @default(false)
+  quizCompleted   Boolean  @default(false)
+  podcastPlayed   Boolean  @default(false)
+  videoScriptRead Boolean  @default(false)
+  chatUsed        Boolean  @default(false)
+  overallPercent  Int      @default(0)
+  lastAccessedAt  DateTime @default(now())
+}
+
+enum MaterialType {
+  PDF
+  TEXT
+  AUDIO
+  VIDEO
+  YOUTUBE
+  EBOOK
+}
+
+enum ProcessStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum AIOutputType {
+  SUMMARY_SHORT
+  SUMMARY_DETAILED
+  CONCEPTS
+  MIND_MAP
+  PODCAST_SCRIPT
+  PODCAST_AUDIO_URL
+  VIDEO_SCRIPT
+  STORY
+  CHAT_CONTEXT
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
